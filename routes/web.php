@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DossierMedicalController;
 // [Houcine] Ajout de UserController pour la gestion des rôles
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\RendezVousController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -105,4 +106,16 @@ Route::middleware('auth')->group(function () {
 // - Secrétaire et Patient : accès refusé, redirigé vers leur dashboard
 Route::middleware(['auth', 'role:admin,medecin'])->group(function () {
     Route::resource('dossiers', DossierMedicalController::class);
+});
+
+// ============================================================
+// [Amine] ROUTES RENDEZ-VOUS - Sprint 2
+// ============================================================
+Route::middleware(['auth', 'role:admin,medecin,secretaire'])->group(function () {
+    Route::resource('rendezvous', RendezVousController::class)
+        ->parameters(['rendezvous' => 'rendezVous']);
+    Route::get('/rendezvous-calendar', [RendezVousController::class, 'calendar'])
+        ->name('rendezvous.calendar');
+    Route::get('/api/rendezvous/events', [RendezVousController::class, 'calendarData'])
+        ->name('rendezvous.calendar.data');
 });
